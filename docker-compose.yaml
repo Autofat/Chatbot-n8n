@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: ./docker/php/Dockerfile
+    image: chatbot-n8n-app-php
+    container_name: chatbot-n8n-app-php
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - db
+
+  db:
+    image: mysql:5.7
+    container_name: chatbot-n8n-app-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: chatbot_n8n_app
+      MYSQL_USER: root
+      MYSQL_PASSWORD: 
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  n8n:
+    image: n8n
+    container_name: chatbot-n8n-app-n8n
+    restart: always
+    ports:
+      - "5678:5678"
+    environment:
+      DB_TYPE: mysql
+      DB_MYSQLDB: chatbot_n8n_app
+      DB_MYSQLUSER: root
+      DB_MYSQLPASSWORD: 
+      DB_MYSQLHOST: db
+    depends_on:
+      - db
+
+volumes:
+  db_data:
